@@ -17,3 +17,33 @@
     (0) ETHARP_ALWAYS_INSERT
     (0) ETHARP_TRY_HARD
     [*] Enable ETHARP debug messages
+
+所以采用在工程代码中添加~arp_station\components\lwip\port\esp32\include\lwipopts.h来进行配置
+
+不过GARP的配置还是存在的，GARP在我们的实验中并不需要，需要关闭。
+
+代码的逻辑是：两个Station都连接上了AP，并且获得了IP地址（Device1:192.168.4.4, Device2:192.168.4.3）。然后，代码中调用了inject_static_arp()函数，试图将对方的IP和MAC地址静态绑定到ARP表中。
+
+实验的结果是：
+
+36    0.920591    Intel_5f:91:00    Espressif_20:16:55    ARP    42    Who has 192.168.4.1? Tell 192.168.4.2
+37    0.947532    Espressif_20:16:55    Intel_5f:91:00    ARP    42    192.168.4.1 is at f4:65:0b:20:16:55
+169    5.926328    Intel_5f:91:00    Espressif_20:16:55    ARP    42    Who has 192.168.4.1? Tell 192.168.4.2
+170    5.937989    Espressif_20:16:55    Intel_5f:91:00    ARP    42    192.168.4.1 is at f4:65:0b:20:16:55
+293    11.178438    Espressif_11:84:28    Broadcast    ARP    42    ARP Announcement for 192.168.4.4
+308    11.928231    Intel_5f:91:00    Espressif_20:16:55    ARP    42    Who has 192.168.4.1? Tell 192.168.4.2
+309    11.939154    Espressif_20:16:55    Intel_5f:91:00    ARP    42    192.168.4.1 is at f4:65:0b:20:16:55
+322    12.149525    Espressif_11:f7:d8    Broadcast    ARP    42    ARP Announcement for 192.168.4.3
+415    16.201289    Espressif_11:f7:d8    Broadcast    ARP    42    Who has 192.168.4.4? Tell 192.168.4.3
+之后全是：
+444    17.423951    Intel_5f:91:00    Espressif_20:16:55    ARP    42    Who has 192.168.4.1? Tell 192.168.4.2
+445    17.438927    Espressif_20:16:55    Intel_5f:91:00    ARP    42    192.168.4.1 is at f4:65:0b:20:16:55
+之后一个多小时后有两条：
+40457    6254.878419    Espressif_20:16:55    Broadcast    ARP    42    Who has 192.168.4.2? Tell 192.168.4.1
+40458    6254.878455    Intel_5f:91:00    Espressif_20:16:55    ARP    42    192.168.4.2 is at e0:8f:4c:5f:91:00
+40482    6255.077845    Espressif_20:16:55    Broadcast    ARP    42    Who has 192.168.4.2? Tell 192.168.4.1
+40483    6255.077887    Intel_5f:91:00    Espressif_20:16:55    ARP    42    192.168.4.2 is at e0:8f:4c:5f:91:00
+
+
+
+
